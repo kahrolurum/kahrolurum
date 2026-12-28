@@ -50,6 +50,11 @@ def discord_avatar():
             CONFIG["name_color"] = f"#{cols[0]:06x}"
         return base64.b64encode(get(f"https://cdn.discordapp.com/avatars/{u['id']}/{u['avatar']}.png?size=256")).decode()
     except Exception:
+        # Lanyard kullanıcıyı izlemiyorsa: avatar.png / avatar.jpg dosyasını kullan
+        for n in ("avatar.png", "avatar.jpg", "avatar.jpeg"):
+            f = Path(__file__).parent / n
+            if f.exists():
+                return base64.b64encode(f.read_bytes()).decode()
         return None
 
 
