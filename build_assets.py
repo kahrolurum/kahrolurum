@@ -82,6 +82,18 @@ def background(h=300):
         dots.append(
             f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="#fff">'
             f'<animate attributeName="opacity" values="0.1;0.85;0.1" dur="{rnd.uniform(2.5, 6):.1f}s" begin="-{rnd.uniform(0, 5):.1f}s" repeatCount="indefinite"/></circle>')
+    img = Path(__file__).parent / "background.jpg"
+    if img.exists():
+        b64 = base64.b64encode(img.read_bytes()).decode()
+        base = (f'<rect width="860" height="{h}" fill="#050507"/>'
+                f'<image href="data:image/jpeg;base64,{b64}" x="0" y="0" width="860" height="{h}" preserveAspectRatio="xMidYMid slice" opacity="0.85"/>'
+                f'<rect width="860" height="{h}" fill="#000" opacity="0.42"/>'
+                f'<rect width="860" height="{h}" fill="url(#rg)" opacity="0.55"/>')
+    else:
+        base = (f'<rect width="860" height="{h}" fill="url(#bg)"/>'
+                f'<rect width="860" height="{h}" filter="url(#fog)" opacity="0.38"/>'
+                f'<rect width="860" height="{h}" fill="url(#rg2)"/>'
+                f'<rect width="860" height="{h}" fill="url(#rg)"/>')
     return f'''
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0e"/><stop offset="1" stop-color="#050507"/></linearGradient>
@@ -93,10 +105,7 @@ def background(h=300):
     <feColorMatrix values="0 0 0 0 0.62  0 0 0 0 0.62  0 0 0 0 0.66  0 0 0 1.5 -0.6"/>
   </filter>
 </defs>
-<rect width="860" height="{h}" fill="url(#bg)"/>
-<rect width="860" height="{h}" filter="url(#fog)" opacity="0.38"/>
-<rect width="860" height="{h}" fill="url(#rg2)"/>
-<rect width="860" height="{h}" fill="url(#rg)"/>
+{base}
 {"".join(dots)}
 {"".join(rain)}
 <rect width="860" height="{h}" fill="url(#vg)"/>'''
