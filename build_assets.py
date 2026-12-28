@@ -48,7 +48,9 @@ def discord_avatar():
         cols = (u.get("display_name_styles") or {}).get("colors") or []
         if cols:
             CONFIG["name_color"] = f"#{cols[0]:06x}"
-        return base64.b64encode(get(f"https://cdn.discordapp.com/avatars/{u['id']}/{u['avatar']}.png?size=256")).decode()
+        ext = "gif" if u["avatar"].startswith("a_") else "png"
+        CONFIG["mime"] = "image/" + ext
+        return base64.b64encode(get(f"https://cdn.discordapp.com/avatars/{u['id']}/{u['avatar']}.{ext}?size=128")).decode()
     except Exception:
         # Lanyard kullanıcıyı izlemiyorsa: avatar.png / avatar.jpg dosyasını kullan
         for n in ("avatar.png", "avatar.jpg", "avatar.jpeg"):
@@ -103,7 +105,7 @@ def background(h=300):
 def header(full=False):
     c = CONFIG
     photo = discord_avatar()
-    face = (f'<image href="data:image/png;base64,{photo}" x="576" y="86" width="142" height="142" clip-path="url(#ac)"/>'
+    face = (f'<image href="data:{CONFIG.get("mime", "image/png")};base64,{photo}" x="576" y="86" width="142" height="142" clip-path="url(#ac)"/>'
             if photo else f'<circle cx="647" cy="157" r="71" fill="url(#av)" stroke="#444" stroke-width="2"/>'
             f'<text x="647" y="183" text-anchor="middle" font-family="{FONT}" font-size="76" font-weight="700" fill="#dfe6f5">{e(c["initial"])}</text>')
     frame = "" if full else (
@@ -191,7 +193,7 @@ def activity():
     t, s, g = CONFIG["activity"]
     photo = CONFIG.get("photo")
     ava = (f'<defs><clipPath id="ak"><circle cx="35" cy="33" r="19"/></clipPath></defs>'
-           f'<image href="data:image/png;base64,{photo}" x="16" y="14" width="38" height="38" clip-path="url(#ak)"/>'
+           f'<image href="data:{CONFIG.get("mime", "image/png")};base64,{photo}" x="16" y="14" width="38" height="38" clip-path="url(#ak)"/>'
            if photo else
            f'<circle cx="35" cy="33" r="19" fill="#2a2a30"/>'
            f'<text x="35" y="40" text-anchor="middle" font-family="{FONT}" font-size="18" font-weight="700" fill="#dfe6f5">{e(CONFIG["initial"])}</text>')
